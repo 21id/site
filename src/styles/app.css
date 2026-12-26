@@ -2,6 +2,8 @@
 @import '../brand/fonts.css';
 @import '../brand/tokens.css';
 @import './phone.css';
+/* Official sign-in button, vendored unchanged from auth-api/app/api/static. */
+@import '../signin/button.css';
 @source '../';
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -60,6 +62,8 @@ html[data-l10n] [data-prerender] { visibility: hidden; }
 /* Entrance on scroll: added by JS only, so content is never hidden without it. */
 .reveal-wait { opacity: 0; transform: translateY(20px); }
 .reveal { transition: opacity .6s var(--id21-ease), transform .6s var(--id21-ease); }
+.campus-line { transition: clip-path .9s var(--id21-ease) .3s; clip-path: inset(0); }
+.reveal-wait .campus-line { clip-path: inset(0 100% 100% 0); }
 
 /* Theme change ripple (View Transitions). */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

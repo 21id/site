@@ -1,11 +1,11 @@
-import { ArrowRight, ArrowUp } from 'lucide-react'
+import { ArrowUp } from 'lucide-react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useRef } from 'react'
 import { links } from '@/lib/links'
 import { useI18n } from '@/lib/i18n'
 import { reducedMotion } from '@/lib/motion'
-import { ButtonLink } from '../atoms/button'
 import { Logo } from '../atoms/logo'
+import { SignIn } from '../atoms/sign-in'
 import { sections } from './header'
 
 const underline = 'relative inline-block py-0.5 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-right after:scale-x-0 after:bg-current after:transition-transform after:duration-300 hover:after:origin-left hover:after:scale-x-100'
@@ -22,7 +22,7 @@ export function Footer() {
       <motion.div style={{ y }} className="mx-auto flex max-w-[75rem] flex-col gap-8 px-4 py-10 sm:px-6 md:py-14">
         <div className="flex flex-col items-start gap-5">
           <h2 className="max-w-3xl text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">{t('footer.heading')}</h2>
-          <ButtonLink magnetic href={links.portal}>{t('hero.signIn')}<ArrowRight aria-hidden className="size-4" /></ButtonLink>
+          <SignIn className="w-66 max-w-full" />
         </div>
         <div className="flex flex-col gap-8 border-t border-line pt-6 sm:flex-row sm:justify-between">
           <div className="flex flex-col items-start gap-3"><Logo className="h-8" /><p className="text-sm text-muted">{t('footer.note')}</p></div>

@@ -20,6 +20,7 @@ pnpm run build    # also renders the English page into index.html
 - Colours, fonts and logo come from the brand repository: `node ../brand/vendor.mjs src/brand`, then `node src/brand/check-brand.mjs .`.
 - City emblems in `public/emblems/` come from there too; see [their attribution](../public/emblems/ATTRIBUTION.md).
 - `public/card/` holds WebP renders of the sample card of a made-up student.
+- `src/signin/` is the official "Sign in with 21ID" button, copied unchanged from `auth-api/app/api/static/`.
 
 ## Deploy
 

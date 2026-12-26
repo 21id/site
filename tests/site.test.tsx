@@ -11,10 +11,10 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); localStorage.clear(); histor
 
 const respond = (body: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(body), { status }))
 const app = { slug: 'demo', name: 'Demo app', icon_url: null, description: 'Fixture', url: 'https://demo.21app.uz/', author: null }
-const counts = { participants: null, students: null, new_30d: null, apps: 0, communities: 0, tribes: 0 }
-const campus = (slug: string, en: string, country: string, extra: object) => ({ ...counts, slug, code: null, country, city: { en, ru: en, uz: en, uz_new: en, tg: en }, ...extra })
+const counts = { students: null, new_30d: null, apps: 0, communities: 0, tribes: 0 }
+const campus = (slug: string, en: string, extra: object) => ({ ...counts, slug, code: null, city: { en, ru: en, uz: en, uz_new: en, tg: en }, ...extra })
 const serve = (apps: unknown[], items: unknown[] = []) => vi.stubGlobal('fetch', (url: string) =>
-  respond(url.endsWith('/campuses') ? { items, totals: counts, updated_at: '' } : { items: apps }))
+  respond(url.endsWith('/campuses') ? { items, updated_at: '' } : { items: apps }))
 
 test('switching language translates the page, sets lang and keeps the choice', () => {
   serve([])
@@ -37,7 +37,7 @@ test('?lang= opens the page in that language', () => {
 
 test('a failed app list shows an error and retry loads it', async () => {
   let down = true
-  vi.stubGlobal('fetch', (url: string) => url.endsWith('/campuses') ? respond({ items: [], totals: counts }) : down ? respond({}, 502) : respond({ items: [app] }))
+  vi.stubGlobal('fetch', (url: string) => url.endsWith('/campuses') ? respond({ items: [] }) : down ? respond({}, 502) : respond({ items: [app] }))
   render(<App />)
   expect((await screen.findByRole('alert')).textContent).toContain('Could not load the app list.')
   down = false
@@ -62,20 +62,27 @@ test('apps are filtered by category and search', async () => {
   expect(screen.getByText('Nothing matches. Try another word.')).toBeTruthy()
 })
 
-test('campuses list Uzbekistan first, hide small user counts and can be searched', async () => {
-  serve([], [
-    campus('moscow-rudn', 'Moscow', 'Russia', { participants: 5000, students: 12 }),
-    campus('samarkand', 'Samarkand', 'Uzbekistan', { participants: 300 }),
-  ])
+test('each campus shows its city, coat of arms and numbers, hiding small counts', async () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce'), addEventListener() {}, removeEventListener() {} }))
+  serve([], [campus('tashkent', 'Tashkent', { students: 120, apps: 3 }), campus('samarkand', 'Samarkand', {})])
   render(<App />)
   const section = within(screen.getByRole('region', { name: 'Campuses' }))
-  const cards = await section.findAllByRole('button', { pressed: false })
-  expect(cards[0].textContent).toContain('Samarkand')
-  expect(cards[0].textContent).toContain('fewer than 10 on 21ID')
-  expect(cards[1].textContent).toContain('RUDN')
-  expect(cards[1].textContent).toContain('12 on 21ID')
-  fireEvent.change(section.getByRole('searchbox', { name: 'Find a city' }), { target: { value: 'russia' } })
-  expect(section.queryByRole('button', { name: /Samarkand/ })).toBeNull()
+  const [tashkent, samarkand] = await section.findAllByRole('article')
+  expect(tashkent.textContent).toContain('120students on 21ID')
+  expect(tashkent.querySelector('img')?.getAttribute('src')).toBe('/emblems/tashkent.webp')
+  expect(samarkand.textContent).toContain('Samarkand')
+  expect(samarkand.textContent).toContain('fewer than 10students on 21ID')
+})
+
+test('every sign-in action is the official button and opens the portal', () => {
+  serve([])
+  render(<App />)
+  const buttons = screen.getAllByRole('link', { name: 'Sign in with 21ID' })
+  expect(buttons).toHaveLength(3)
+  for (const button of buttons) {
+    expect(button.getAttribute('href')).toBe('https://app.21id.uz')
+    expect(button.className).toContain('id21-sign-in')
+  }
 })
 
 test('scanning the card turns it into the verified profile', () => {

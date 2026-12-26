@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
-import { links } from '@/lib/links'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { ButtonLink } from '../atoms/button'
 import { Logo } from '../atoms/logo'
+import { SignIn } from '../atoms/sign-in'
 import { LanguageSelect, ThemeToggle } from '../molecules/controls'
 
 export const sections = [['#apps', 'nav.apps'], ['#campuses', 'nav.campuses'], ['#developers', 'nav.developers']] as const
@@ -30,7 +29,7 @@ export function Header({ onLogo }: { onLogo: () => void }) {
         <div className="ml-auto flex items-center gap-1">
           <LanguageSelect />
           <ThemeToggle />
-          <ButtonLink href={links.portal} className={cn('min-h-10 px-4 transition-[border-radius]', pill && 'rounded-full')}>{t('nav.signIn')}</ButtonLink>
+          <SignIn short className="w-32 sm:w-44" />
         </div>
       </div>
     </header>

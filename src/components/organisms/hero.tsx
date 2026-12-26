@@ -1,7 +1,6 @@
-import { ArrowRight } from 'lucide-react'
-import { links } from '@/lib/links'
 import { useI18n } from '@/lib/i18n'
 import { ButtonLink } from '../atoms/button'
+import { SignIn } from '../atoms/sign-in'
 import { IdCard } from '../molecules/id-card'
 
 export function Hero() {
@@ -15,8 +14,8 @@ export function Hero() {
           <span className="block">{t('hero.title2')}</span>
         </h1>
         <p className="max-w-md text-base leading-relaxed text-muted text-pretty sm:text-lg">{t('hero.text')}</p>
-        <div className="flex flex-wrap gap-2 sm:gap-3">
-          <ButtonLink magnetic href={links.portal}>{t('hero.signIn')}<ArrowRight aria-hidden className="size-4" /></ButtonLink>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <SignIn className="w-66 max-w-full" />
           <ButtonLink href="#apps" variant="secondary">{t('hero.apps')}</ButtonLink>
         </div>
       </div>
