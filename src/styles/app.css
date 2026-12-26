@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '../brand/fonts.css';
 @import '../brand/tokens.css';
+@import './phone.css';
 @source '../';
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -88,10 +89,6 @@ html[data-l10n] [data-prerender] { visibility: hidden; }
 @keyframes pop-in { from { opacity: 0; transform: translateY(12px) scale(.96); } }
 .draw-check path { stroke-dasharray: 30; stroke-dashoffset: 0; animation: draw .6s .25s ease-out backwards; }
 @keyframes draw { from { stroke-dashoffset: 30; } }
-
-/* The mockup's stage is landscape by default; this page only shows the phone. */
-.portal-phone .device-stage { aspect-ratio: 1 / 2; margin-inline: auto; }
-.portal-phone .hero-demo { max-width: none; }
 
 .caret::after { content: ''; display: inline-block; width: .55em; height: 1.1em; margin-left: 2px; vertical-align: text-bottom; background: currentColor; animation: blink 1s steps(1) 8; }
 @keyframes blink { 50% { opacity: 0; } }

@@ -1,7 +1,7 @@
 /** GET /api/public/mini-apps of the 21ID portal. `category` is shown as a filter when the portal sends it. */
 export type PublicApp = { slug: string; name: string; icon_url: string | null; description: string; url: string; author: string | null; category?: string | null }
 
-export const appsUrl: string = import.meta.env.VITE_APPS_URL ?? 'https://app.21id.uz/api/public/mini-apps'
+const appsUrl: string = import.meta.env.VITE_APPS_URL ?? 'https://app.21id.uz/api/public/mini-apps'
 
 export async function fetchApps(signal?: AbortSignal): Promise<PublicApp[]> {
   const response = await fetch(appsUrl, { signal, credentials: 'omit' })

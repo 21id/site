@@ -1,11 +1,11 @@
 import { AppWindow, IdCard, ScanQrCode, UserRound } from 'lucide-react'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '@/lib/i18n'
 import { reducedMotion, useSeen } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+import { Phone } from '../molecules/phone'
 import { StoryScreen } from '../molecules/story-screen'
 
-const DeviceMockup = lazy(() => import('../media/device-mockup').then(module => ({ default: module.DeviceMockup })))
 const steps = [['card', IdCard], ['scan', ScanQrCode], ['profile', UserRound], ['app', AppWindow]] as const
 
 /** card -> scan -> profile -> app: the text scrolls, the phone stays and changes. */
@@ -33,10 +33,8 @@ export function Story() {
       <div ref={track} className="mx-auto h-[280svh] max-w-[75rem] px-4 sm:px-6">
         <div className="sticky top-16 grid h-[calc(100svh-4rem)] content-center items-center gap-3 md:grid-cols-2 md:gap-12">
           <div className="flex justify-center md:order-2">
-            <div role="img" aria-label={t('phone.label')} className="portal-phone w-[min(20svh,13rem)] md:w-[min(40svh,20rem)]" style={{ minHeight: 'min(40svh, 40rem)' }}>
-              {near && <Suspense fallback={null}>
-                <div inert><DeviceMockup device="phone" controls={false} screens={{ phone: <StoryScreen step={active} /> }} /></div>
-              </Suspense>}
+            <div role="img" aria-label={t('phone.label')} className="w-[min(20svh,13rem)] md:w-[min(40svh,20rem)]" style={{ minHeight: 'min(40svh, 40rem)' }}>
+              {near && <div inert><Phone><StoryScreen step={active} /></Phone></div>}
             </div>
           </div>
           <div className="flex min-w-0 flex-col gap-2 md:gap-4">

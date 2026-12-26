@@ -50,7 +50,6 @@ export function Campuses() {
             <button type="button" className={buttonClass('secondary')} onClick={retry}>{t('apps.retry')}</button>
           </div>
         ) : (
-          // Stat cards after marketing/stats-showcase of the component library.
           <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {(totals ?? [null, null, null, null]).map((total, i) => (
               <li key={i} className="flex min-h-24 items-center gap-3 rounded-xl border border-line bg-surface p-4">

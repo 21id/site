@@ -8,7 +8,7 @@ export const buttonClass = (variant: 'primary' | 'secondary' = 'primary', classN
   className,
 )
 
-/* Magnetic pull, from actions/magnetic-button of the component library, on a link. */
+/* Magnetic pull on a link. */
 function pull(event: PointerEvent<HTMLAnchorElement>) {
   if (event.pointerType !== 'mouse' || reducedMotion()) return
   const box = event.currentTarget.getBoundingClientRect()

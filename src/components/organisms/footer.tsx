@@ -10,7 +10,7 @@ import { sections } from './header'
 
 const underline = 'relative inline-block py-0.5 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-right after:scale-x-0 after:bg-current after:transition-transform after:duration-300 hover:after:origin-left hover:after:scale-x-100'
 
-/** Slides out from under the page (after marketing/reveal-footer of the component library). Never faded, so never blank. */
+/** Slides out from under the page. Never faded, so never blank. */
 export function Footer() {
   const { t } = useI18n()
   const ref = useRef<HTMLElement>(null)

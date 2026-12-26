@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
-export type Remote<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: T }
+type Remote<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: T }
 
 /** Loads once (8 s limit) and lets the reader retry. `load` must be stable. */
 export function useRemote<T>(load: (signal: AbortSignal) => Promise<T>): [Remote<T>, () => void] {

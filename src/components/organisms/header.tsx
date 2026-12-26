@@ -8,7 +8,7 @@ import { LanguageSelect, ThemeToggle } from '../molecules/controls'
 
 export const sections = [['#apps', 'nav.apps'], ['#campuses', 'nav.campuses'], ['#developers', 'nav.developers']] as const
 
-/** Full-width at the top, a floating pill once scrolled (after marketing/scroll-pill-header of the component library). */
+/** Full-width at the top, a floating pill once scrolled. */
 export function Header({ onLogo }: { onLogo: () => void }) {
   const { t } = useI18n()
   const [pill, setPill] = useState(false)

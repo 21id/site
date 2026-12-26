@@ -3,7 +3,7 @@ export type Counts = { participants: number | null; students: number | null; new
 export type Campus = Counts & { slug: string; code: string | null; city: Record<'en' | 'ru' | 'uz' | 'uz_new' | 'tg', string>; country: string | null }
 export type Campuses = { items: Campus[]; totals: Counts; updated_at: string }
 
-export const campusesUrl: string = import.meta.env.VITE_CAMPUSES_URL ?? 'https://app.21id.uz/api/public/campuses'
+const campusesUrl: string = import.meta.env.VITE_CAMPUSES_URL ?? 'https://app.21id.uz/api/public/campuses'
 
 export async function fetchCampuses(signal?: AbortSignal): Promise<Campuses> {
   const response = await fetch(campusesUrl, { signal, credentials: 'omit' })

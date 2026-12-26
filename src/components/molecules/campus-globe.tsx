@@ -3,8 +3,8 @@ import { InteractiveGlobe, type GlobeMarker } from '../analytics/interactive-glo
 
 // Neutral land and no borders: the map takes no side and the city dots stay readable.
 const palette = () => ({
-  water: 'var(--raised)', land: 'var(--line)', border: 'var(--line)', highlight: 'var(--line)',
-  outline: 'var(--line)', graticule: 'var(--muted)', marker: 'var(--id21-blue)',
+  water: 'var(--raised)', land: 'var(--line)', border: 'var(--line)',
+  graticule: 'var(--muted)', marker: 'var(--id21-blue)',
 })
 
 type Props = { markers: GlobeMarker[]; selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; label: string }
@@ -19,6 +19,6 @@ export default function CampusGlobe({ markers, selected, onSelect, onHover, labe
   }, [])
   const chosen = markers.find(m => m.id === selected)
   const view = useMemo(() => (chosen ? { lat: chosen.lat, lng: chosen.lng, zoom: 5 } : { lat: 44, lng: 64, zoom: 2 }), [chosen?.lat, chosen?.lng])
-  return <InteractiveGlobe label={label} markers={markers} initialView={{ lat: 20, lng: 30 }} onMarkerHover={onHover} zoomTo={view}
+  return <InteractiveGlobe label={label} markers={markers} initialView={{ lat: 20, lng: 30, zoom: 1 }} onMarkerHover={onHover} zoomTo={view}
     selectedId={selected} onMarkerSelect={marker => onSelect(marker?.id ?? null)} colors={colors} className="h-80 lg:h-full lg:min-h-[32rem]" />
 }

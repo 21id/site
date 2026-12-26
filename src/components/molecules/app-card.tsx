@@ -3,7 +3,7 @@ import type { PublicApp } from '@/lib/apps'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
-export function AppIcon({ app, className }: { app: PublicApp; className?: string }) {
+function AppIcon({ app, className }: { app: PublicApp; className?: string }) {
   const box = cn('size-14 shrink-0 rounded-xl', className)
   return app.icon_url?.startsWith('https://')
     ? <img src={app.icon_url} alt="" width={56} height={56} loading="lazy" referrerPolicy="no-referrer" className={cn(box, 'object-cover')} />

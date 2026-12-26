@@ -1,20 +1,16 @@
 // Canvas orthographic globe with HTML pins and an anchored popover on top. Rendering runs on demand only while the
 // globe is on screen; the camera flies once from the initial view to the target when ≥40% of it is visible.
-import { geoBounds, geoDistance, geoGraticule, geoOrthographic, geoPath, type GeoProjection } from "d3-geo";
-import { clampBounds, merc, unmerc, worldGeo, type GeoBounds, type Geometry, type LonLat } from "./geo";
+import { geoDistance, geoGraticule, geoOrthographic, geoPath, type GeoProjection } from "d3-geo";
+import { worldGeo, type Geometry, type LonLat } from "./geo";
 
 /** Camera: rotation centre, zoom (globe radius / fitted radius) and the screen point the centre lands on. */
-export interface View {
+interface View {
   c: LonLat;
   k: number;
   x: number;
   y: number;
 }
-export interface HighlightShape {
-  id: string;
-  geometry: Geometry;
-}
-export interface EngineMarker {
+interface EngineMarker {
   id: string;
   lng: number;
   lat: number;
@@ -22,22 +18,20 @@ export interface EngineMarker {
   priority?: number;
 }
 export interface EngineTarget {
-  /** Centre and zoom; `fit` overrides both with a fit to these shapes. */
-  c?: LonLat;
-  k?: number;
-  fit?: Geometry[];
+  c: LonLat;
+  k: number;
 }
-export interface EngineOptions {
+interface EngineOptions {
   root: HTMLElement;
   canvas: HTMLCanvasElement;
   pin: (id: string) => HTMLElement | null;
   popover: () => HTMLElement | null;
-  maxZoom: number;
   onBackgroundClick: () => void;
   onZoomChange: (s: { canZoomIn: boolean; canZoomOut: boolean; zoomed: boolean }) => void;
-  onSatelliteLoaded: (loaded: boolean) => void;
 }
 
+/** Deepest zoom, as a multiple of the whole-globe fit. */
+const MAX_ZOOM = 24;
 const LOD0 = 1.6;
 const LOD1 = 2.6;
 const INTRO_MS = 1600;
@@ -62,10 +56,9 @@ export function createGlobe(o: EngineOptions): GlobeEngine {
   let dpr = 1;
   let R0 = 1;
   let markers: EngineMarker[] = [];
-  let highlight: HighlightShape[] = [];
   let selected: string | null = null;
-  let target: EngineTarget = {};
-  let initial: EngineTarget = {};
+  let target: EngineTarget = { c: [0, 20], k: 1 };
+  let initial = target;
   let introDone = false;
   let inView = false;
   let visible = false;
@@ -75,94 +68,11 @@ export function createGlobe(o: EngineOptions): GlobeEngine {
   let destroyed = false;
 
   // ---------- Colours: read from the root's CSS custom properties (theme tokens resolved by the browser) ----------
-  let C = { water: "", land: "", border: "", highlight: "", outline: "", graticule: "", marker: "" };
+  let C = { water: "", land: "", border: "", graticule: "" };
   function readColors() {
     const cs = getComputedStyle(root);
     const v = (n: string) => cs.getPropertyValue(`--interactive-globe-${n}`).trim();
-    C = {
-      water: v("water"),
-      land: v("land"),
-      border: v("border"),
-      highlight: v("highlight"),
-      outline: v("outline"),
-      graticule: v("graticule"),
-      marker: v("marker"),
-    };
-  }
-
-  // ---------- Satellite raster: one Mercator image drawn through the projection in affine cells ----------
-  type Raster = { img: HTMLImageElement; b: { w: number; e: number; s: number; n: number }; t0: number };
-  let raster: Raster | null = null;
-  let rasterReq: { src: string; bounds: GeoBounds } | null = null;
-  let rasterImg: HTMLImageElement | null = null;
-  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  const lowData = Boolean(conn?.saveData) || ["slow-2g", "2g"].includes(conn?.effectiveType ?? "");
-  function loadRaster() {
-    if (!rasterReq || rasterImg || lowData) return;
-    const req = rasterReq;
-    const img = new Image();
-    rasterImg = img;
-    img.decoding = "async";
-    img.onload = () => {
-      if (destroyed || rasterImg !== img) return;
-      const [w, s, e, n] = clampBounds(req.bounds);
-      raster = { img, b: { w, s, e, n }, t0: performance.now() };
-      o.onSatelliteLoaded(true);
-      request();
-    };
-    img.onerror = () => console.warn(`interactive-globe: satellite image failed to load (${req.src})`);
-    img.src = req.src;
-  }
-  const fadeOf = (r: Raster, now: number) => (reduced.matches ? 1 : clamp((now - r.t0) / 300));
-  function drawRaster({ img, b }: Raster, alpha: number, N: number, M: number, bleed = 0.75) {
-    const iw = img.naturalWidth;
-    const ih = img.naturalHeight;
-    const mN = merc(b.n);
-    const mS = merc(b.s);
-    const ll = (u: number, v: number): LonLat => [b.w + (b.e - b.w) * u, unmerc(mN + (mS - mN) * v)];
-    const pt = (u: number, v: number) => proj(ll(u, v))!;
-    ctx.save();
-    ctx.beginPath();
-    path(sphere);
-    ctx.clip();
-    // With a highlight, imagery only fills those shapes: no hard image edges floating over the flat map.
-    if (highlight.length) {
-      ctx.beginPath();
-      for (const h of highlight) path(h.geometry);
-      ctx.clip();
-    }
-    ctx.globalAlpha = alpha;
-    for (let j = 0; j < M; j++)
-      for (let i = 0; i < N; i++) {
-        // Cells on the far side of the globe would fold back over the front: skip them.
-        if (geoDistance(ll((i + 0.5) / N, (j + 0.5) / M), cam.c) > Math.PI / 2 - 0.02) continue;
-        const p00 = pt(i / N, j / M);
-        const p10 = pt((i + 1) / N, j / M);
-        const p01 = pt(i / N, (j + 1) / M);
-        const p11x = p10[0] + p01[0] - p00[0];
-        const p11y = p10[1] + p01[1] - p00[1];
-        const xs = [p00[0], p10[0], p01[0], p11x];
-        const ys = [p00[1], p10[1], p01[1], p11y];
-        if (Math.max(...xs) < 0 || Math.min(...xs) > W || Math.max(...ys) < 0 || Math.min(...ys) > H) continue;
-        const x0 = (i * iw) / N;
-        const y0 = (j * ih) / M;
-        const cw = iw / N;
-        const ch = ih / M;
-        const a = (p10[0] - p00[0]) / cw;
-        const bb = (p10[1] - p00[1]) / cw;
-        const c = (p01[0] - p00[0]) / ch;
-        const d = (p01[1] - p00[1]) / ch;
-        ctx.setTransform(dpr * a, dpr * bb, dpr * c, dpr * d, dpr * (p00[0] - a * x0 - c * y0), dpr * (p00[1] - bb * x0 - d * y0));
-        // Grow each cell by `bleed` screen px so anti-aliasing and the parallelogram approximation leave no seams.
-        const px = bleed / Math.max(1e-3, Math.min(Math.hypot(a, bb), Math.hypot(c, d)));
-        const sx = Math.max(0, x0 - px);
-        const sy = Math.max(0, y0 - px);
-        const sw = Math.min(x0 + cw + px, iw) - sx;
-        const sh = Math.min(y0 + ch + px, ih) - sy;
-        ctx.drawImage(img, sx, sy, sw, sh, sx, sy, sw, sh);
-      }
-    ctx.restore();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    C = { water: v("water"), land: v("land"), border: v("border"), graticule: v("graticule") };
   }
 
   // ---------- Camera ----------
@@ -175,37 +85,8 @@ export function createGlobe(o: EngineOptions): GlobeEngine {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     R0 = Math.max(1, Math.min(W, H) / 2 - 8);
   }
-  function fitK(c: LonLat, shapes: Geometry[], pad: number) {
-    const p = geoOrthographic()
-      .rotate([-c[0], -c[1]])
-      .fitExtent(
-        [
-          [pad, pad],
-          [W - pad, H - pad],
-        ],
-        { type: "GeometryCollection", geometries: shapes } as never,
-      );
-    return p.scale() / R0;
-  }
-  function centreOf(shapes: Geometry[]): LonLat {
-    const [[w, s], [e, n]] = geoBounds({ type: "GeometryCollection", geometries: shapes } as never);
-    // Bounds that cross the antimeridian come back with west > east.
-    const lng = e >= w ? (w + e) / 2 : (((w + e + 360) / 2 + 180) % 360) - 180;
-    return [lng, (s + n) / 2];
-  }
-  const FIT_MAX_K = 5;
-  const kMax = () => o.maxZoom;
-  function resolve(t: EngineTarget): View {
-    if (t.fit?.length) {
-      const c = centreOf(t.fit);
-      // Fit the shapes into the middle ~55% of the frame, capped so small countries keep the curved limb and their
-      // neighbours in view instead of filling the frame at a scale the outlines were not drawn for.
-      const k = Math.min(fitK(c, t.fit, Math.min(W, H) * 0.225), FIT_MAX_K);
-      return { c, k: clamp(k, 1, kMax()), x: W / 2, y: H / 2 };
-    }
-    return { c: t.c ?? cam.c, k: clamp(t.k ?? 1, 0.5, kMax()), x: W / 2, y: H / 2 };
-  }
-  const homeView = () => resolve(target.c || target.fit ? target : initial);
+  const resolve = (t: EngineTarget): View => ({ c: t.c, k: clamp(t.k, 0.5, MAX_ZOOM), x: W / 2, y: H / 2 });
+  const homeView = () => resolve(target);
 
   function moveTo(to: View, ms: number) {
     if (reduced.matches || ms === 0) {
@@ -251,11 +132,10 @@ export function createGlobe(o: EngineOptions): GlobeEngine {
     ctx.globalAlpha = 1;
   };
 
-  function drawMap(now: number) {
+  function drawMap() {
     const k = cam.k;
     const R = R0 * k;
-    const rA = clamp((k - LOD0) / (LOD1 - LOD0));
-    const gA = 1 - rA;
+    const gA = 1 - clamp((k - LOD0) / (LOD1 - LOD0));
     shape(sphere);
     fill(C.water);
     if (gA > 0) {
@@ -272,24 +152,10 @@ export function createGlobe(o: EngineOptions): GlobeEngine {
     }
     shape(world.land);
     fill(C.land);
-    for (const h of highlight) {
-      shape(h.geometry);
-      fill(C.highlight);
-    }
-
-    // Real-colour imagery over the flat fills once zoomed in (clipped to the highlight when there is one).
-    if (raster && rA > 0) drawRaster(raster, rA * fadeOf(raster, now), 24, 16);
-
     shape(world.borders);
     stroke(C.border, 0.9);
     shape(sphere);
     stroke(C.graticule, 1.5, gA);
-    ctx.lineJoin = "round";
-    const w = 1.4 + 0.8 * clamp(k - 1.5);
-    for (const h of highlight) {
-      shape(h.geometry);
-      stroke(C.outline, w);
-    }
   }
 
   // ---------- Pins: back-facing ones hidden, overlapping lower-priority ones hidden, faded while moving ----------
@@ -366,7 +232,7 @@ export function createGlobe(o: EngineOptions): GlobeEngine {
   function syncZoom() {
     const k = anim ? anim.to.k : cam.k;
     const home = homeView();
-    const s = { canZoomIn: k < kMax() * 0.999, canZoomOut: k > 1.001, zoomed: Math.abs(k - home.k) > home.k * 0.02 || geoDistance(cam.c, home.c) > 0.01 };
+    const s = { canZoomIn: k < MAX_ZOOM * 0.999, canZoomOut: k > 1.001, zoomed: Math.abs(k - home.k) > home.k * 0.02 || geoDistance(cam.c, home.c) > 0.01 };
     const key = JSON.stringify(s);
     if (key === zoomState) return;
     zoomState = key;
@@ -378,13 +244,11 @@ export function createGlobe(o: EngineOptions): GlobeEngine {
     const moving = step(now);
     proj.rotate([-cam.c[0], -cam.c[1]]).scale(R0 * cam.k).translate([cam.x, cam.y]);
     ctx.clearRect(0, 0, W, H);
-    drawMap(now);
+    drawMap();
     placePins(moving || canvas.hasAttribute("data-dragging"));
     placePopover();
     syncZoom();
-    // Preload right away so the imagery is ready when the fly-in ends; it is only drawn once zoomed in.
-    loadRaster();
-    return moving || Boolean(raster && fadeOf(raster, now) < 1);
+    return moving;
   }
   const loop = (now: number) => {
     raf = 0;
@@ -404,7 +268,7 @@ export function createGlobe(o: EngineOptions): GlobeEngine {
   // ---------- Zoom and drag: +/− buttons, ctrl/⌘ + wheel, pinch, drag to rotate ----------
   function zoomBy(f: number, ms = 320) {
     const from = anim ? anim.to : cam;
-    moveTo({ ...from, k: clamp(from.k * f, 1, kMax()) }, ms);
+    moveTo({ ...from, k: clamp(from.k * f, 1, MAX_ZOOM) }, ms);
   }
   function rotateBy(dx: number, dy: number) {
     anim = null;
@@ -418,7 +282,7 @@ export function createGlobe(o: EngineOptions): GlobeEngine {
     e.preventDefault();
     const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
     anim = null;
-    cam = { ...cam, k: clamp(cam.k * Math.exp(-clamp(d, -100, 100) * 0.01), 1, kMax()) };
+    cam = { ...cam, k: clamp(cam.k * Math.exp(-clamp(d, -100, 100) * 0.01), 1, MAX_ZOOM) };
     request();
   };
   const touches = new Map<number, { x: number; y: number }>();
@@ -443,7 +307,7 @@ export function createGlobe(o: EngineOptions): GlobeEngine {
       const d0 = Math.hypot(a0.x - b0.x, a0.y - b0.y);
       const d1 = Math.hypot(a1.x - b1.x, a1.y - b1.y);
       rotateBy((a1.x + b1.x - a0.x - b0.x) / 2, (a1.y + b1.y - a0.y - b0.y) / 2);
-      if (d0 > 0) cam = { ...cam, k: clamp(cam.k * (d1 / d0), 1, kMax()) };
+      if (d0 > 0) cam = { ...cam, k: clamp(cam.k * (d1 / d0), 1, MAX_ZOOM) };
       dragged = 99;
       return;
     }
@@ -489,7 +353,7 @@ export function createGlobe(o: EngineOptions): GlobeEngine {
     resize();
     if (introDone) moveTo({ ...(anim ? anim.to : cam), x: W / 2, y: H / 2 }, 0);
     else {
-      cam = { ...resolve(initial), x: W / 2, y: H / 2 };
+      cam = resolve(initial);
       if (reduced.matches) {
         introDone = true;
         cam = homeView();
@@ -520,28 +384,15 @@ export function createGlobe(o: EngineOptions): GlobeEngine {
       markers = m;
       request();
     },
-    setHighlight(h: HighlightShape[]) {
-      highlight = h;
-      request();
-    },
     setInitial(t: EngineTarget) {
       initial = t;
-      if (!introDone && W) cam = { ...resolve(initial), x: W / 2, y: H / 2 };
+      if (!introDone && W) cam = resolve(initial);
       request();
     },
     /** New target: flies there if the intro already ran, otherwise the intro picks it up. */
     setTarget(t: EngineTarget) {
       target = t;
       if (introDone) moveTo(homeView(), MOVE_MS);
-      request();
-    },
-    setSatellite(s: { src: string; bounds: GeoBounds } | null) {
-      if (s?.src === rasterReq?.src) return;
-      rasterReq = s;
-      if (rasterImg) rasterImg.onload = rasterImg.onerror = null;
-      rasterImg = null;
-      raster = null;
-      o.onSatelliteLoaded(false);
       request();
     },
     /** Select a pin; the camera brings it to the centre without zooming out. */
@@ -558,7 +409,6 @@ export function createGlobe(o: EngineOptions): GlobeEngine {
       moveTo(homeView(), MOVE_MS);
     },
     refreshColors: onScheme,
-    request,
     destroy() {
       destroyed = true;
       cancelAnimationFrame(raf);
@@ -573,9 +423,6 @@ export function createGlobe(o: EngineOptions): GlobeEngine {
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onUp);
       canvas.removeEventListener("click", onClick);
-      if (rasterImg) rasterImg.onload = rasterImg.onerror = null;
-      rasterImg = null;
-      raster = null;
       // Release the backing store right away instead of waiting for GC.
       canvas.width = 0;
       canvas.height = 0;
@@ -585,14 +432,11 @@ export function createGlobe(o: EngineOptions): GlobeEngine {
 
 export interface GlobeEngine {
   setMarkers(m: EngineMarker[]): void;
-  setHighlight(h: HighlightShape[]): void;
   setInitial(t: EngineTarget): void;
   setTarget(t: EngineTarget): void;
-  setSatellite(s: { src: string; bounds: GeoBounds } | null): void;
   select(id: string | null, ll?: LonLat): void;
   zoomBy(f: number, ms?: number): void;
   reset(): void;
   refreshColors(): void;
-  request(): void;
   destroy(): void;
 }
