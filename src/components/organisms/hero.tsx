@@ -1,4 +1,5 @@
 import { useI18n } from '@/lib/i18n'
+import { BlockWaves } from '../atoms/block-waves'
 import { ButtonLink } from '../atoms/button'
 import { SignIn } from '../atoms/sign-in'
 import { IdCard } from '../molecules/id-card'
@@ -6,6 +7,8 @@ import { IdCard } from '../molecules/id-card'
 export function Hero() {
   const { t } = useI18n()
   return (
+    <div className="relative isolate">
+    <BlockWaves />
     <section aria-labelledby="hero-title" className="mx-auto grid max-w-[75rem] items-center gap-7 px-4 pt-4 pb-8 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10 lg:pt-10 lg:pb-12">
       <div className="flex min-w-0 flex-col items-start gap-3 sm:gap-5">
         <p className="rounded-full border border-accent-line bg-accent-soft px-3 py-1 text-xs font-bold text-accent-text sm:text-sm">{t('hero.eyebrow')}</p>
@@ -21,5 +24,6 @@ export function Hero() {
       </div>
       <div className="flex min-w-0 justify-center lg:justify-end"><IdCard /></div>
     </section>
+    </div>
   )
 }
