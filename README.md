@@ -18,3 +18,7 @@ pnpm run build
 - Languages: `?lang=en|ru|uz|uz_new|tg`.
 
 Card images in `public/card/` are WebP renders of the sample card, with a made-up student.
+
+Campus numbers come from `https://app.21id.uz/api/public/campuses` (`VITE_CAMPUSES_URL` to change). City emblems in `public/emblems/` are copied from the brand repository; see the attribution file there.
+
+Colours, fonts and the logo come from the brand repository: `node ../brand/vendor.mjs src/brand`, then `node src/brand/check-brand.mjs .`. The build also renders the English page into `index.html`.

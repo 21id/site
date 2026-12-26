@@ -1,0 +1,5 @@
+{
+  "ignore": [
+    { "file": "src/components/media/device-mockup/device*", "rule": "color", "reason": "Phone hardware finishes drawn by the device mockup, not interface colour." }
+  ]
+}

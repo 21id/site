@@ -8,6 +8,7 @@ export const htmlLang: Record<Locale, string> = { en: 'en', ru: 'ru', uz: 'uz', 
 const isLocale = (value: unknown): value is Locale => locales.includes(value as Locale)
 
 function initialLocale(): Locale {
+  if (typeof window === 'undefined') return 'en'
   // ?lang= is the shareable address of a translation; a path would collide with profile nicknames.
   const candidates = [new URLSearchParams(location.search).get('lang'), stored('lang'), navigator.language.slice(0, 2)]
   return candidates.find(isLocale) ?? 'en'
