@@ -1,24 +1,25 @@
-# 21id.uz
+![GIF of 21ID logo with 360 Spinning animation](./misc/images/21id.gif)
 
-Public website of [21ID](https://app.21id.uz). React, TypeScript and Tailwind, built to static files and served by nginx.
+# 21ID Website
 
-```sh
-corepack enable && pnpm install
-pnpm run dev      # local development
-pnpm test         # the redirect test needs Docker and is skipped without it
-pnpm run build
-```
+[21id.uz](https://21id.uz) is the public website of 21ID. It shows what the student ID does, 
+the list of mini-apps and the campuses where 21ID is used, and opens short links to 
+student profiles.
 
-## Deploy
+Documentation: [development and deployment](./docs/development.md)
 
-`docker compose up -d --build`. Variables: `SITE_HOST` (`21id.uz`), `TRAEFIK_NETWORK`, `TRAEFIK_ENTRYPOINT`, `TRAEFIK_CERT_RESOLVER`.
 
-- Short links: `21id.uz/<nickname>` (1-8 Latin letters, optionally followed by `/about`) redirects to `app.21id.uz/@<nickname>`. Names the site keeps are listed in [nginx.conf](nginx.conf); add a new one there before using it as a path.
-- The app list comes from `https://app.21id.uz/api/public/mini-apps`; set the `VITE_APPS_URL` build argument to use another portal (and update `connect-src` and `img-src` in nginx.conf).
-- Languages: `?lang=en|ru|uz|uz_new|tg`.
+## Contributing
+We'd love for you to create **pull requests to the main branch**. 
+Latest releases are created from the _main branch_ too.
 
-Card images in `public/card/` are WebP renders of the sample card, with a made-up student.
+You can find our plans for the future releases, needed fixes, mentioned bugs and 
+other things in the repository
+[Project section](https://github.com/orgs/21id/projects/3)
 
-Campus numbers come from `https://app.21id.uz/api/public/campuses` (`VITE_CAMPUSES_URL` to change). City emblems in `public/emblems/` are copied from the brand repository; see the attribution file there.
 
-Colours, fonts and the logo come from the brand repository: `node ../brand/vendor.mjs src/brand`, then `node src/brand/check-brand.mjs .`. The build also renders the English page into `index.html`.
+## Contact us
+- [21ID Telegram Channel](https://t.me/ident21)
+- [21ID GitHub Organization](https://github.com/21id)
+- [Emil aka. lunnaholy (kristana)](https://t.me/lunnaholy)
+- [Aleksey aka. megaplov aka. (daemonpr)](https://t.me/megaplov)
