@@ -18,5 +18,8 @@ const prerender: Plugin = {
 export default defineConfig({
   plugins: [react(), tailwindcss(), prerender],
   resolve: { alias },
-  test: { environment: 'jsdom' },
+  test: {
+    environment: 'jsdom',
+    coverage: { provider: 'v8', include: ['src/**/*.{ts,tsx}'], reporter: ['text', 'lcov'], thresholds: { lines: 90, branches: 90 } },
+  },
 } as Parameters<typeof defineConfig>[0])
