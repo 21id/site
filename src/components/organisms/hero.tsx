@@ -1,3 +1,4 @@
+import { ArrowDown } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { BlockWaves } from '../atoms/block-waves'
 import { ButtonLink } from '../atoms/button'
@@ -21,6 +22,7 @@ export function Hero() {
           <SignIn className="w-66 max-w-full" />
           <ButtonLink href="#apps" variant="secondary">{t('hero.apps')}</ButtonLink>
         </div>
+        <a href="#developers" className="group inline-flex min-h-11 items-center gap-2 text-sm font-bold text-accent-text underline-offset-4 hover:underline">{t('hero.build')}<ArrowDown aria-hidden className="size-4 transition-transform group-hover:translate-y-0.5" /></a>
       </div>
       <div className="flex min-w-0 justify-center lg:justify-end"><IdCard /></div>
     </section>

@@ -2,7 +2,7 @@ import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { ScrambledText } from '../atoms/scrambled-text'
 
-/** What a check of the sample card shows: nickname and campus, nothing else. */
+/** The published profile of the sample card: its owner added the campus. */
 export function VerifiedProfile({ className }: { className?: string }) {
   const { t } = useI18n()
   return (

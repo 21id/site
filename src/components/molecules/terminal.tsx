@@ -5,9 +5,10 @@ import { reducedMotion } from '@/lib/motion'
 
 // The real commands of the 21id CLI, with its own output (shortened where it prints sizes and addresses).
 export const script = [
-  ['21id login', 'Open the address shown and confirm the code.\nLogged in.'],
   ['21id init my-app', 'Created the files in ./my-app\nNext: cd my-app && 21id dev'],
   ['21id dev', 'Running at http://localhost:4321 (fake 21ID, local data in .21id/dev). Ctrl+C to stop.'],
+  ['21id login', 'Open the address shown and confirm the code.\nLogged in.'],
+  ['21id link my-app', 'Linked to My app (my-app)'],
   ['21id deploy', 'Deployed version 1\nhttps://my-app.21app.uz'],
 ] as const
 

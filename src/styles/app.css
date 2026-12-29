@@ -97,8 +97,35 @@ html[data-l10n] [data-prerender] { visibility: hidden; }
 .caret::after { content: ''; display: inline-block; width: .55em; height: 1.1em; margin-left: 2px; vertical-align: text-bottom; background: currentColor; animation: blink 1s steps(1) 8; }
 @keyframes blink { 50% { opacity: 0; } }
 
-/* The terminal is dark in both themes: the dark brand values, scoped to it. */
-.terminal { --surface: #1d1e1e; --raised: #252727; --line: #343736; --text: #f5f6f5; --muted: #adafae; --accent-text: #8bccff; color-scheme: dark; }
+/* The developer side is dark in both themes: the dark brand values, scoped to it. */
+.back { --bg: #161616; --surface: #1d1e1e; --raised: #252727; --line: #343736; --text: #f5f6f5; --muted: #adafae; --accent: #0c8ce9; --accent-ink: #071523; --accent-text: #8bccff; --accent-soft: #142d42; --accent-line: #285778; --id21-action-hover: #48a8f3; --id21-ok: #5ee08c; color-scheme: dark; background: var(--bg); color: var(--text); }
+
+/* The edge between the two sides: the bar of the logo at the size of the page. 12deg is its own slant. */
+.turn { position: relative; isolation: isolate; display: grid; gap: clamp(.6rem, 1.6vw, 1.25rem); padding-block: 4rem; overflow: clip; background: var(--raised); }
+.turn-bar { width: 110vw; margin-left: max(1rem, calc((100vw - 75rem) / 2)); transform: translateX(var(--from, 0)) skewX(-12deg); background: var(--id21-blue); }
+.turn-bar-thin { height: clamp(1rem, 3vw, 2.25rem); }
+.turn-bar-last { margin-left: max(4rem, calc((100vw - 75rem) / 2 + 9rem)); }
+.turn-bar-main { background: #0a6fbd; color: #ffffff; }
+.turn-text { width: min(100vw - 2rem, 75rem); padding: clamp(2.5rem, 7vw, 6rem) 2.5rem clamp(2.5rem, 7vw, 6rem) clamp(2.5rem, 6vw, 5rem); transform: skewX(12deg); }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .turn { view-timeline: --turn; }
+    .turn-bar { animation: turn-in linear both; animation-timeline: --turn; animation-range: entry 0% cover 45%; }
+    .turn-bar-main { --from: 30vw; }
+    .turn-bar-thin { --from: 70vw; }
+    .turn-bar-last { --from: 100vw; }
+    .footer-slide { animation: footer-in linear both; animation-timeline: view(); animation-range: entry; }
+  }
+}
+@keyframes turn-in { to { transform: skewX(-12deg); } }
+@keyframes footer-in { from { transform: translateY(-4rem); } }
+
+/* The sleeping server: blocks lie on the floor and stand up, from the left and from below. */
+.server { --size: min(8.2cqw, 2.6rem); display: flex; align-items: end; justify-content: center; gap: calc(var(--size) * .2); height: calc(var(--size) * 7.4); padding-bottom: calc(var(--size) * .2); border-bottom: 2px solid var(--line); }
+figure:has(> .server) { container-type: inline-size; }
+.server-column { position: relative; width: var(--size); height: 100%; transform: skewX(-12deg); transform-origin: bottom; }
+.server-column i { position: absolute; bottom: 0; width: 100%; aspect-ratio: 1; background: var(--id21-blue); transform-origin: bottom; transform: scaleY(.12); opacity: .35; transition: transform .5s var(--id21-ease), opacity .3s; }
+.server[data-up='true'] i { transform: translateY(calc(var(--y) * -120%)); opacity: calc(1 - var(--y) * .11); transition-delay: var(--delay); }
 
 /* The empty directory: the three steps light up in turn. */
 .step-lit { animation: step-lit 3.6s ease-in-out 3 both; }

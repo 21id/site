@@ -1,8 +1,10 @@
-import { BadgeCheck, ScanQrCode } from 'lucide-react'
+import { BadgeCheck, LayoutGrid, ScanQrCode, Search, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useI18n } from '@/lib/i18n'
+import { Logo } from '../atoms/logo'
+import { Pulse } from './pulse'
 
-/** The four phone screens of the scroll story: card, scan, public profile, app. All show the made-up sample student. */
+/** The four phone screens of the scroll story: card, public profile, app, main screen. All show the made-up sample student. */
 export function StoryScreen({ step }: { step: number }) {
   const { t } = useI18n()
   const [visits, setVisits] = useState(1)
@@ -18,17 +20,7 @@ export function StoryScreen({ step }: { step: number }) {
         </dl>
       </>}
       {step === 1 && <>
-        <p className="flex items-center justify-center gap-2 text-lg font-bold"><ScanQrCode aria-hidden className="size-5 text-accent-text" />{t('phone.scan')}</p>
-        <div className="my-auto">
-          <div className="relative overflow-hidden rounded-2xl">
-            <img src="/card/back-sm.webp" alt="" width={760} height={480} loading="lazy" className="w-full" />
-            <span className="qr-frame" />
-          </div>
-        </div>
-        <p className="text-center font-mono text-sm text-muted">21id.uz/studenol</p>
-      </>}
-      {step === 2 && <>
-        <p className="self-center rounded-full bg-raised px-4 py-1.5 font-mono text-sm text-muted">21id.uz/studenol</p>
+        <p className="flex items-center gap-2 self-center rounded-full bg-raised px-4 py-1.5 font-mono text-sm text-muted"><ScanQrCode aria-hidden className="size-4 text-accent-text" strokeWidth={1.75} />21id.uz/studenol</p>
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-8 text-center">
           {photo('size-24')}
           <p className="font-mono text-3xl font-bold">studenol</p>
@@ -37,7 +29,7 @@ export function StoryScreen({ step }: { step: number }) {
         </div>
         <p className="text-center text-sm text-muted">{t('card.only')}</p>
       </>}
-      {step === 3 && <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-lg">
+      {step === 2 && <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-lg">
         <p className="flex items-center gap-3 border-b border-line px-4 py-3 font-bold">{photo('size-8')}{t('phone.starter')}</p>
         <div className="flex flex-1 flex-col items-center justify-center gap-5 px-4 text-center">
           <p className="text-2xl font-extrabold">{t('phone.hello')}</p>
@@ -46,6 +38,16 @@ export function StoryScreen({ step }: { step: number }) {
         </div>
         <p className="border-t border-line px-4 py-3 text-center font-mono text-xs text-muted">my-app.21app.uz</p>
       </div>}
+      {step === 3 && <>
+        <div className="flex items-center justify-between"><Logo className="h-7" />{photo('size-10')}</div>
+        <p className="text-2xl font-extrabold">{t('phone.hello')}</p>
+        <img src="/card/front-sm.webp" alt="" width={760} height={479} loading="lazy" className="w-full rounded-2xl shadow-lg" />
+        <div className="grid grid-cols-3 gap-2">{[ScanQrCode, Search, Users].map((Icon, i) => <span key={i} className="grid h-14 place-items-center rounded-xl border border-line bg-surface text-accent-text"><Icon aria-hidden className="size-5" strokeWidth={1.75} /></span>)}</div>
+        <div className="flex gap-3">
+          <Pulse />
+          <span className="grid flex-1 place-items-center rounded-xl border-2 border-dashed border-accent-line text-accent-text"><LayoutGrid aria-hidden className="size-7" strokeWidth={1.75} /></span>
+        </div>
+      </>}
     </div>
   )
 }

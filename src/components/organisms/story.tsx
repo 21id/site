@@ -1,4 +1,4 @@
-import { AppWindow, IdCard, ScanQrCode, UserRound } from 'lucide-react'
+import { AppWindow, IdCard, LayoutGrid, ScanQrCode } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '@/lib/i18n'
 import { reducedMotion, useSeen } from '@/lib/motion'
@@ -6,9 +6,9 @@ import { cn } from '@/lib/utils'
 import { Phone } from '../molecules/phone'
 import { StoryScreen } from '../molecules/story-screen'
 
-const steps = [['card', IdCard], ['scan', ScanQrCode], ['profile', UserRound], ['app', AppWindow]] as const
+const steps = [['card', IdCard], ['scan', ScanQrCode], ['app', AppWindow], ['widgets', LayoutGrid]] as const
 
-/** card -> scan -> profile -> app: the text scrolls, the phone stays and changes. */
+/** card -> scan -> app -> widgets: the text scrolls, the phone stays and changes. */
 export function Story() {
   const { t } = useI18n()
   const [active, setActive] = useState(0)

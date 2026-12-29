@@ -1,7 +1,8 @@
-import { BadgeCheck, Rocket, Search, SquarePlus } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Plus, Rocket, Search, SquarePlus } from 'lucide-react'
 import { useState } from 'react'
 import { fetchApps, type PublicApp } from '@/lib/apps'
 import { useI18n } from '@/lib/i18n'
+import { links } from '@/lib/links'
 import { useRemote } from '@/lib/remote'
 import { cn } from '@/lib/utils'
 import { buttonClass, ButtonLink } from '../atoms/button'
@@ -31,7 +32,7 @@ function Empty() {
           </li>
         ))}
       </ol>
-      <ButtonLink magnetic href="#developers">{t('nav.developers')}</ButtonLink>
+      <ButtonLink magnetic href="#start">{t('nav.developers')}</ButtonLink>
     </div>
   )
 }
@@ -44,7 +45,19 @@ function Directory({ apps }: { apps: PublicApp[] }) {
   const needle = query.trim().toLocaleLowerCase()
   const shown = apps.filter(app => (!category || app.category === category) && [app.name, app.description, app.author].some(v => v?.toLocaleLowerCase().includes(needle)))
   // One to three apps are shown large, with no search to look through.
-  if (apps.length <= 3) return <ul className={cn('grid gap-4', apps.length > 1 && 'md:grid-cols-2', apps.length > 2 && 'lg:grid-cols-3')}>{apps.map(app => <li key={app.slug} className="min-w-0"><AppCard app={app} large /></li>)}</ul>
+  if (apps.length <= 3) return (
+    <ul className={cn('grid gap-4 md:grid-cols-2', apps.length > 1 && 'lg:grid-cols-3')}>
+      {apps.map(app => <li key={app.slug} className="min-w-0"><AppCard app={app} large /></li>)}
+      {apps.length < 3 && (
+        <li className="min-w-0">
+          <a href="#start" className="group flex h-full min-h-40 flex-col items-start justify-between gap-4 rounded-xl border-2 border-dashed border-accent-line p-6 transition-colors hover:bg-accent-soft">
+            <Plus aria-hidden className="size-8 text-accent-text transition-transform duration-300 group-hover:rotate-90" strokeWidth={1.75} />
+            <span className="text-xl font-extrabold text-balance">{t('apps.yours')}</span>
+          </a>
+        </li>
+      )}
+    </ul>
+  )
   // A featured row only makes sense when there is more than it to show.
   const featured = !needle && !category && apps.length > 3 ? apps.slice(0, 3) : []
   return (
@@ -80,7 +93,10 @@ export function Apps() {
   const [state, retry] = useRemote(fetchApps)
   return (
     <section id="apps" aria-labelledby="apps-title" className="mx-auto flex max-w-[75rem] flex-col gap-8 px-4 py-12 sm:px-6 md:py-20">
-      <SectionHeading id="apps-title" title={t('apps.title')} text={t('apps.text')} />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <SectionHeading id="apps-title" title={t('apps.title')} text={t('apps.text')} />
+        <ButtonLink href={links.directory} variant="secondary">{t('apps.directory')}<ArrowRight aria-hidden className="size-4" /></ButtonLink>
+      </div>
       {state.status === 'loading' && (
         <div role="status" aria-label={t('apps.loading')} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map(i => <span key={i} className="h-28 animate-pulse rounded-xl border border-line bg-surface" />)}
