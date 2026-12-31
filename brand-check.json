@@ -1,0 +1,5 @@
+{
+  "ignore": [
+    { "file": "src/styles/phone.css", "rule": "color", "reason": "Colours of the drawn phone, not of the interface." }
+  ]
+}

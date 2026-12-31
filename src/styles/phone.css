@@ -1,0 +1,64 @@
+/*
+ * Frame adapted from react-mockframe (MIT, Copyright (c) 2026 Mohammed Banani,
+ * https://github.com/mbdev3/react-mockframe), itself adapted from Marvel devices.css
+ * (MIT, Copyright (c) 2014 Marvelapp, https://github.com/marvelapp/devices.css).
+ */
+.phone { position: relative; width: 100%; aspect-ratio: 1 / 2; }
+.phone-body {
+  --rings:
+    inset 0 0 0 0.667px oklch(0.552 0 0),
+    inset 0 0 0 1.333px oklch(0.640 0 0),
+    inset 0 0 0 2px oklch(0.719 0 0),
+    inset 0 0 0 2.667px oklch(0.786 0 0),
+    inset 0 0 0 3.333px oklch(0.836 0 0),
+    inset 0 0 0 4px oklch(0.879 0 0),
+    inset 0 0 0 4.333px oklch(0.913 0 0),
+    inset 0 0 0 4.667px oklch(0.931 0 0),
+    inset 0 0 0 5px oklch(0.931 0 0),
+    inset 0 0 0 5.333px oklch(0.870 0 0),
+    inset 0 0 0 5.667px oklch(0.738 0 0),
+    inset 0 0 0 6.333px oklch(0.569 0 0),
+    inset 0 0 3px 9.3px oklch(0.360 0 0);
+  --button: linear-gradient(to right, oklch(0.552 0 0) 0%, oklch(0.719 0 0) 25%, oklch(0.786 0 0) 50%, oklch(0.879 0 0) 68%, oklch(0.931 0 0) 80%, oklch(0.870 0 0) 100%);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 433.66px;
+  height: 905.34px;
+  padding: 15.67px 15.83px;
+  border-radius: 80.5px;
+  background: oklch(0 0 0);
+  box-shadow: var(--rings);
+  filter: drop-shadow(0 40px 50px rgb(10 30 70 / 0.35));
+}
+.dark .phone-body {
+  --rings:
+    inset 0 0 0 0.667px oklch(0.188 0.003 326),
+    inset 0 0 0 1.333px oklch(0.197 0.003 326),
+    inset 0 0 0 2px oklch(0.217 0.005 326),
+    inset 0 0 0 2.667px oklch(0.247 0.005 326),
+    inset 0 0 0 3.333px oklch(0.296 0.005 326),
+    inset 0 0 0 4px oklch(0.379 0.006 326),
+    inset 0 0 0 4.333px oklch(0.482 0.006 326),
+    inset 0 0 0 4.667px oklch(0.552 0.005 337),
+    inset 0 0 0 5px oklch(0.552 0.006 326),
+    inset 0 0 0 5.333px oklch(0.420 0.006 326),
+    inset 0 0 0 5.667px oklch(0.267 0.005 326),
+    inset 0 0 0 6.333px oklch(0.253 0.002 326),
+    inset 0 0 3px 9.3px oklch(0.360 0 0);
+  --button: linear-gradient(to right, oklch(0.188 0.003 326) 0%, oklch(0.217 0.005 326) 25%, oklch(0.247 0.005 326) 50%, oklch(0.379 0.006 326) 68%, oklch(0.552 0.005 337) 80%, oklch(0.420 0.006 326) 100%);
+}
+.phone-screen { position: relative; width: 402px; height: 874px; overflow: hidden; border-radius: 63.6px; }
+.phone-earpiece { position: absolute; z-index: 1; top: 6.33px; left: 50%; width: 162px; height: 2.33px; translate: -50% 0; border-radius: 0 0 2px 2px; background: oklch(0.085 0 0); }
+.phone-island { position: absolute; z-index: 1; top: 30px; left: 169.83px; width: 94px; height: 36px; border-radius: 18px; background: oklch(0 0 0); }
+.phone-island::after {
+  content: '';
+  position: absolute;
+  top: 13px;
+  left: 71px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, oklch(0.401 0.137 279) 0%, oklch(0.283 0.121 277) 25%, oklch(0.181 0.071 279) 50%, oklch(0.326 0.053 230) 66%, oklch(0.174 0.018 249) 80%, oklch(0.127 0.009 254) 100%);
+}
+.phone-button { position: absolute; border-radius: 1.5px; background: var(--button); box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.3), inset 0 -1px 0.5px rgb(255 255 255 / 0.3); }
